@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102a43"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Career Agent"><title>Career Agent</title>
+  <link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="styles.css"><style>.scan-panel{margin-top:14px;padding:16px;background:#fff;border:1px solid #d9e2ec;border-radius:14px}.catalog-list{margin:10px 0}.catalog-chip{display:inline-block;padding:5px 8px;margin:3px 3px 3px 0;border-radius:999px;background:#edf2f7;color:#486581;font-size:.75rem}.catalog-form{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}.catalog-form select,.catalog-form input{min-width:0;padding:8px;border:1px solid #bcccdc;border-radius:8px;color:#102a43;background:#fff;font-size:.8rem}.catalog-form input{flex:1 1 130px}.catalog-form button{padding:8px 11px;background:#102a43;color:#fff;font-size:.8rem;cursor:pointer}.scan-panel #scan-status{margin-top:8px;font-size:.82rem}</style>
+<style>
+  [hidden]{display:none!important}
+  .login-shell{min-height:100dvh;display:grid;place-items:center;max-width:760px}
+  .login-card{width:min(100%,560px);padding:clamp(24px,5vw,48px);background:#fff;border:1px solid #d9e2ec;border-radius:22px;box-shadow:0 12px 32px #102a4314}
+  .login-card h1{margin-bottom:12px}
+  .login-card input{display:block;width:100%;min-height:48px;margin:10px 0 14px;padding:12px 14px;border:1px solid #bcccdc;border-radius:10px;font:inherit}
+  .login-card button{width:100%;min-height:48px;background:#102a43;color:#fff}
+  .login-status{margin:14px 0 0;font-size:.85rem}
+  .decision-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;padding:8px;background:#fff;border:1px solid #d9e2ec;border-radius:14px}
+  .decision-tabs button{min-height:40px;padding:9px 13px;background:#f5f7fa;color:#486581;font-size:.85rem}
+  .decision-tabs button.active{background:#102a43;color:#fff}
+  .decision-note-input{display:block;width:100%;min-height:58px;margin:12px 0 8px;padding:10px;border:1px solid #bcccdc;border-radius:8px;resize:vertical;font:inherit;box-sizing:border-box}
+  .decision-note-input:focus{outline:3px solid #8ec5ff;border-color:#2680c2}
+  .queue-tail{text-align:center;margin:12px 0 0;font-size:.85rem}
+  .app-shell{max-width:1560px;padding:16px clamp(12px,2vw,28px) 32px}
+  .app-shell header{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:0}
+  .app-shell header h1{font-size:clamp(1.45rem,3vw,2rem);margin:0}
+  .app-shell header p{font-size:.85rem;margin:0}
+  .queue-controls,.decision-tabs{margin-top:8px;padding:4px 8px}
+  .queue-controls select{min-height:36px}
+  .queue{grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch;gap:12px;margin-top:8px}
+  .job-card{display:flex;flex-direction:column;min-width:0;padding:14px;overflow-wrap:anywhere}
+  .job-card footer{margin-top:auto;padding-top:10px}
+  .job-card .job-summary{padding-left:1.1rem;margin:10px 0}
+  .job-summary li+li{margin-top:6px}
+  .job-summary li::marker{color:#486581}
+  @media(min-width:900px){
+    .job-card{min-height:clamp(480px,calc(100svh - 208px),720px);padding:16px}
+    .job-card h2{min-height:3.75em}
+  }
+  .job-card h2{font-size:1.05rem;line-height:1.25;margin:5px 0}
+  .job-card .job-company{font-size:.9rem;font-weight:700;color:#334e68;margin:0 0 4px}
+  .job-card .review-details{margin-top:4px;padding:4px 0;border:0}
+  .job-card .review-details p{margin:4px 0}
+  .job-card .job-summary{font-size:.86rem;color:#334e68}
+  .job-card .job-eligibility{padding:3px 7px}
+  .workspace-tools summary{cursor:pointer;padding:8px 0;font-weight:650;font-size:.85rem}
+  .decision-buttons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:6px}
+  .decision-buttons button,.decision-note-actions button{width:100%;padding:6px 2px;font-size:.81rem}
+  .decision-note-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .job-card .listing-link{font-size:.82rem}
+  .queue-options{display:flex;flex-wrap:wrap;gap:0 18px;margin-top:5px}
+  .queue-options details[open]{flex-basis:100%}
+  .queue-options .workspace-tools,.queue-options .queue-filters{margin:0}
+  .queue-options summary{padding:5px 0}
+  .queue-filters{margin-top:5px}
+  .queue-filters summary{cursor:pointer;color:#486581;font-size:.82rem;padding:5px 0}
+  .queue-filters .queue-controls{margin-top:0}
+  .job-card .job-eligibility,
+  .job-card .job-meta{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}
+  .job-card .job-eligibility{-webkit-line-clamp:2}
+  .job-card .job-meta{-webkit-line-clamp:1}
+  @media(max-width:720px){
+    .app-shell{padding-top:8px}
+    .job-card{padding:10px}
+    .job-card .job-summary{margin:6px 0}
+    .job-card footer{padding-top:5px}
+    .decision-tabs{margin-top:4px}
+    .decision-tabs button{min-width:0}
+    .job-card > h2{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+  }
+  #queue-error:empty,.decision-error:empty{display:none}
+  @media(max-width:899px){.queue{grid-template-columns:minmax(0,1fr)}}
+  @media(max-width:720px){.decision-tabs{display:flex;gap:3px;flex-wrap:nowrap}.decision-tabs button{width:auto;flex:1;padding:4px;font-size:.74rem}
+    .queue-controls{gap:5px;font-size:.75rem}.queue-controls select{min-width:0;padding:4px;flex:0 1 auto}
+    .queue-controls label:last-child{width:100%}.queue-controls label input{margin:0}}
+  .job-dialog{width:85vw;height:85dvh;max-width:none;max-height:none;padding:0;border:1px solid #d9e2ec;border-radius:16px;background:#fff;color:#102a43;box-shadow:0 16px 64px #102a4340;overflow:hidden}
+  .job-dialog::backdrop{background:#102a4399}
+  .job-dialog[open]{display:flex;flex-direction:column}
+  .job-dialog-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid #d9e2ec}
+  .job-dialog-heading h2{min-height:0;margin:0;font-size:clamp(1rem,2vw,1.4rem)}
+  .job-dialog-heading p{margin:3px 0 0}
+  .job-dialog-close{flex:none;align-self:flex-start;min-width:44px;min-height:44px;padding:4px;background:#ba3b3b;color:#fff;font-size:1.3rem;line-height:1}
+  .job-dialog-body{display:grid;grid-template-columns:minmax(0,2fr) minmax(250px,1fr);gap:16px;min-height:0;overflow:auto;overscroll-behavior:contain;padding:14px 18px}
+  .job-dialog-body>*{min-width:0}
+  .job-dialog-body .job-full-detail{margin:0}
+  .job-dialog-body .job-full-detail .description{font-size:.9rem;line-height:1.55;max-width:78ch;white-space:normal}
+  .description-section{margin-top:14px}
+  .description-section h3{margin:0 0 6px;color:#102a43;font-size:1rem}
+  .description-section h4{margin:9px 0 5px;color:#334e68;font-size:.8rem}
+  .description-section ul{margin:0;padding-left:1.25rem}
+  .description-section li+li{margin-top:6px}
+  .job-dialog-body .review-actions{margin:0}
+  .job-dialog-body .action-panel h3{margin-bottom:9px}
+  .job-dialog-body .action-panel .action-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:stretch}
+  .job-dialog-body .action-panel .action-row > :is(button,select),.job-dialog-body .action-panel .application-status-note{
+    box-sizing:border-box;width:100%;min-width:0;min-height:44px;margin:0;padding:6px 5px;border:1px solid #bcccdc;border-radius:8px;font:inherit;font-size:.8rem;grid-column:auto
+  }
+  .job-dialog-body .action-row button{align-self:stretch;font-weight:650;line-height:1.2;background:#fff;color:#164b75}
+  .job-dialog-body .action-row .material-button:not(.secondary-action),
+  .job-dialog-body .action-row .application-status-button{background:#164b75;color:#fff;border-color:#164b75}
+  .job-dialog-body .action-row select{height:100%;background:#fff;color:#102a43}
+  .job-dialog-body .action-panel .application-status-note{margin-top:8px}
+  @media(max-width:720px){
+    .job-dialog-body{grid-template-columns:minmax(0,1fr);padding:10px;gap:12px}
+    .job-dialog-heading{padding:10px}
+  }
+  .empty-queue{padding:28px 8px;text-align:center}
+
+</style>
+</head>
+<body>
+  <main id="login-view" class="shell login-shell">
+    <section class="login-card" aria-labelledby="login-title">
+      <p class="eyebrow">PRIVATE JOB WORKSPACE</p>
+      <h1 id="login-title">Career Agent</h1>
+      <p class="muted">Sign in to open your private review workspace.</p>
+      <label class="token-label" for="login-token">Private session token</label>
+      <input id="login-token" type="password" autocomplete="off" spellcheck="false" placeholder="Enter your session token">
+      <button id="login-connect" type="button">Unlock dashboard</button>
+      <p id="login-status" class="muted login-status" aria-live="polite">Your token stays in this browser session.</p>
+    </section>
+  </main>
+  <main id="dashboard-shell" class="shell app-shell" hidden>
+    <header><h1>Career Agent</h1><p class="muted"><span id="queue-count">—</span> pending</p></header>
+    <nav class="decision-tabs" aria-label="Job decision views"><button type="button" data-decision-filter="pending" class="active">Pending review</button><button type="button" data-decision-filter="approved">Approved</button><button type="button" data-decision-filter="rejected">Rejected</button><button type="button" data-decision-filter="deferred">Deferred</button></nav>
+    <div class="queue-options">
+    <details class="queue-filters"><summary>Filters</summary><section class="queue-controls" aria-label="queue filters"><label for="min-score">Minimum score</label><select id="min-score"><option value="0">All scores</option><option value="60">60+</option><option value="75">75+</option><option value="85">85+</option></select><label for="source-filter">Source</label><select id="source-filter"><option value="">All sources</option></select><label><input id="include-decided" type="checkbox"> Show decided cases</label></section></details>
+    <details class="workspace-tools"><summary>Workspace controls</summary>
+    <section class="status" aria-label="system status"><span class="dot"></span><span>Hosted private workspace ready</span><span class="muted">External actions disabled</span></section>
+    <section class="grid"><article><span class="label">REVIEW QUEUE</span><strong id="workspace-pending-count">—</strong><p class="muted">Jobs awaiting your decision</p></article><article><span class="label">APPLICATIONS</span><strong id="application-count">—</strong><p class="muted">Tracked lifecycle cases</p><small id="application-breakdown" class="muted"></small></article></section>
+    <section class="panel"><div><span class="label">TODAY</span><h2>Nothing leaves without approval.</h2><p class="muted">Your timeline, evidence, drafts, and decisions are available inside this private session.</p><button id="scan" type="button">Scan public boards</button><button id="recalibrate" type="button">Recalibrate scores</button><button id="logout" type="button">Forget this session</button><small id="connect-status" class="muted" aria-live="polite">Connected for this browser session.</small></div></section>
+    <section class="scan-panel" aria-label="public scan status"><div class="pipeline-heading"><span class="label">PUBLIC SCANS</span><small id="scan-summary" class="muted" aria-live="polite">Connect privately to view source status.</small></div><div id="catalog-list" class="muted" aria-live="polite">Approved boards will appear here.</div><div id="scan-status" class="muted" aria-live="polite">Recent scan outcomes will appear here.</div><div class="catalog-form"><select id="catalog-provider" aria-label="Provider"><option value="greenhouse">Greenhouse</option><option value="lever">Lever</option><option value="ashby">Ashby</option></select><input id="catalog-board" placeholder="Public board name" aria-label="Public board name"><input id="catalog-display" placeholder="Company display name" aria-label="Company display name"><button id="catalog-add" type="button">Add board</button></div></section>
+    <section class="pipeline-panel" aria-label="application pipeline"><div class="pipeline-heading"><span class="label">APPLICATION PIPELINE</span><small class="muted">Read-only lifecycle view</small></div><div id="pipeline" class="pipeline"><p class="muted">Connect privately to view tracked applications.</p></div></section>
+    </details>
+    </div>
+    <p id="queue-error" role="status" class="muted"></p>
+    <section id="queue" class="queue" aria-label="Job results"></section>
+    <div id="queue-tail" class="queue-tail" hidden>
+      <p id="queue-progress" role="status" class="muted"></p>
+      <button id="queue-more" type="button" hidden>Load more jobs</button>
+    </div>
+  </main>
+  <script>
+    (() => {
+      const originalFetch = window.fetch.bind(window);
+      window.fetch = (input, init) => {
+        const enabled = sessionStorage.getItem('jarvis_include_decided') === '1';
+        const raw = typeof input === 'string' ? input : input.url;
+        if (enabled && raw && raw.includes('/api/jobs/queue')) {
+          const separator = raw.includes('?') ? '&' : '?';
+          input = raw + separator + 'include_decided=true';
+        }
+        return originalFetch(input, init);
+      };
+    })();
+  </script>
+  <script src="review-details.js"></script>
+  <script>/* API wiring is intentionally opt-in: the hosted shell never invents credentials. */
+  const apiBase = window.JARVIS_API_BASE || '';
+  const tokenKey = 'jarvis_session_token';
+  const savedDecisionFilter = sessionStorage.getItem('jarvis_decision_filter');
+  let currentDecisionFilter = ['approved', 'rejected', 'deferred'].includes(savedDecisionFilter) ? savedDecisionFilter : 'pending';
+  const loginView = document.querySelector('#login-view');
+  const dashboardShell = document.querySelector('#dashboard-shell');
+  const tokenInput = document.querySelector('#login-token');
+  const loginConnect = document.querySelector('#login-connect');
+  const loginStatus = document.querySelector('#login-status');
+  const status = document.querySelector('#connect-status');
+  function showDashboard(){loginView.hidden=true;dashboardShell.hidden=false;}
+  function showLogin(message){dashboardShell.hidden=true;loginView.hidden=false;loginStatus.textContent=message||'Your token stays in this browser session.';tokenInput.focus();}
+  const pageSize = 24;
+  const queueElement = document.querySelector('#queue');
+  const queueTail = document.querySelector('#queue-tail');
+  const queueProgress = document.querySelector('#queue-progress');
+  const moreButton = document.querySelector('#queue-more');
+  const queueError = document.querySelector('#queue-error');
+  const renderedJobs = new Set();
+  let nextOffset = null;
+  let queueRequest = 0;
+  let loading = false;
+  let loadFailed = false;
+
+  function loadMore() {
+    if (!loading && nextOffset !== null) void loadJobs(nextOffset).catch(() => {});
+  }
+
+  const queueObserver = new IntersectionObserver(([entry]) => {
+    if (entry.isIntersecting && !loadFailed) loadMore();
+  }, {rootMargin: '250px'});
+  queueObserver.observe(queueTail);
+  moreButton.onclick = loadMore;
+
+  async function loadJobs(offset = 0) {
+    const token = sessionStorage.getItem(tokenKey);
+    if (!token) throw new Error('Session required');
+    const request = ++queueRequest;
+    const reset = offset === 0;
+    const decisionFilter = currentDecisionFilter;
+    const headers = {Authorization: 'Bearer ' + token};
+    const params = new URLSearchParams({decision: decisionFilter, limit: pageSize, offset});
+    if (minScore.value) params.set('min_score', minScore.value);
+    if (sourceFilter.value) params.set('source', sourceFilter.value);
+    const isCurrent = () => request === queueRequest && token === sessionStorage.getItem(tokenKey);
+    loading = true;
+    loadFailed = false;
+    if (reset) {
+      nextOffset = null;
+      queueTail.hidden = true;
+      renderedJobs.clear();
+      queueElement.replaceChildren();
+    }
+    queueError.textContent = '';
+    queueProgress.textContent = 'Loading jobs…';
+    moreButton.hidden = true;
+    try {
+      const queueResponse = await fetch(apiBase + '/api/jobs/queue?' + params, {headers, cache: 'no-store'});
+      if (!queueResponse.ok) throw new Error('Queue request failed');
+      const queue = await queueResponse.json();
+      if (!isCurrent()) return;
+      nextOffset = queue.next_offset ?? null;
+      const jobs = queue.jobs.filter(job => !renderedJobs.has(job.job_id));
+      jobs.forEach(job => renderedJobs.add(job.job_id));
+      document.querySelector('#queue-count').textContent = queue.pending_count ?? '—';
+      document.querySelector('#workspace-pending-count').textContent = queue.pending_count ?? '—';
+      if (reset) {
+        const selectedSource = params.get('source') || '';
+        const sources = queue.sources || [];
+        sourceFilter.replaceChildren(new Option('All sources', ''), ...sources.map(source => new Option(source, source)));
+        sourceFilter.value = sources.includes(selectedSource) ? selectedSource : '';
+      }
+
+      const markup = jobs.map(job => `
+        <article class="job-card" data-job-id="${escapeHtml(job.job_id)}">
+          <span class="label">${job.decision ? escapeHtml(job.decision.toUpperCase()) : 'REVIEW REQUIRED'}</span>
+          <h2>${escapeHtml(job.title)}</h2>
+          <p class="job-company">${escapeHtml(job.company_name)}</p>
+          <footer><a class="listing-link" href="${escapeHtml(job.source_url)}" target="_blank" rel="noreferrer">Open listing</a>
+          <div class="decision-buttons">
+            <button type="button" data-decision="approved">Approve</button>
+            <button type="button" data-decision="deferred">Defer</button>
+            <button type="button" data-decision="rejected">Reject</button>
+          </div>
+          <form class="decision-note-form" hidden>
+            <textarea class="decision-note-input" maxlength="2000" aria-label="Decision note" placeholder="Reason for this decision" required></textarea>
+            <div class="decision-note-actions">
+              <button type="submit"></button>
+              <button type="button" class="cancel-note">Cancel</button>
+            </div>
+          </form>
+          <p class="decision-error" role="status"></p></footer>
+        </article>`).join('');
+      if (markup) {
+        const fragment = document.createRange().createContextualFragment(markup);
+        fragment.querySelectorAll('.job-card').forEach(wireDecision);
+        queueElement.appendChild(fragment);
+      } else if (reset) {
+        queueElement.innerHTML = `<p class="muted empty-queue">No ${decisionFilter === 'pending' ? 'pending jobs' : decisionFilter + ' jobs'} in this view.</p>`;
+      }
+      queueTail.hidden = renderedJobs.size === 0;
+      queueProgress.textContent = nextOffset === null ? `${renderedJobs.size} jobs shown` : `${renderedJobs.size} jobs loaded`;
+      document.querySelectorAll('[data-decision-filter]').forEach(button => {
+        const active = button.dataset.decisionFilter === decisionFilter;
+        button.classList.toggle('active', active);
+        button.setAttribute('aria-pressed', String(active));
+      });
+      window.dispatchEvent(new CustomEvent('jarvis:queue-rendered', {detail: jobs}));
+      if (reset) {
+        loadApplicationTotals(headers, isCurrent).catch(() => {});
+        loadPipeline().catch(() => {});
+        loadScanInfo().catch(() => {});
+      }
+    } catch (error) {
+      if (!isCurrent()) return;
+      loadFailed = true;
+      if (reset) queueError.textContent = 'Could not load jobs. Change a filter or select the view again to retry.';
+      else {
+        queueProgress.textContent = 'Could not load more jobs.';
+        moreButton.textContent = 'Retry';
+        moreButton.hidden = false;
+      }
+      throw error;
+    } finally {
+      if (isCurrent()) {
+        loading = false;
+        if (!loadFailed && nextOffset !== null) {
+          moreButton.textContent = 'Load more jobs';
+          moreButton.hidden = false;
+          // Recheck the sentinel after layout changes, including an empty or duplicate-only batch.
+          queueObserver.unobserve(queueTail);
+          queueObserver.observe(queueTail);
+        }
+      }
+    }
+  }
+
+  async function loadApplicationTotals(headers, isCurrent) {
+    const response = await fetch(apiBase + '/api/application-status', {headers});
+    if (!response.ok) return;
+    const applications = await response.json();
+    if (!isCurrent()) return;
+    document.querySelector('#application-count').textContent = applications.total;
+    document.querySelector('#application-breakdown').textContent = Object.entries(applications.statuses || {})
+      .map(([key, value]) => `${key}: ${value}`).join(' · ') || 'No lifecycle cases yet';
+  }
+
+  const escapeHtml=value=>String(value).replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c]));
+  function wireDecision(card) {
+    const form = card.querySelector('.decision-note-form');
+    const note = form.querySelector('textarea');
+    const confirm = form.querySelector('[type="submit"]');
+    const error = card.querySelector('.decision-error');
+    const buttons = [...card.querySelectorAll('[data-decision]')];
+    let selected;
+    const closeNote = () => {
+      form.hidden = true;
+      note.value = '';
+      error.textContent = '';
+      selected?.focus();
+    };
+    const save = async (decision, reason = '') => {
+      error.textContent = '';
+      [...buttons, confirm].forEach(button => { button.disabled = true; });
+      try {
+        const token = sessionStorage.getItem(tokenKey);
+        const response = await fetch(apiBase + '/api/jobs/' + encodeURIComponent(card.dataset.jobId) + '/decision', {
+          method: 'POST',
+          headers: {Authorization: 'Bearer ' + token, 'Content-Type': 'application/json'},
+          body: JSON.stringify({decision, note: reason}),
+        });
+        if (!response.ok) {
+          const payload = await response.json().catch(() => ({}));
+          error.textContent = payload.error || `Decision failed (HTTP ${response.status}).`;
+          return;
+        }
+        closeNote();
+        error.textContent = 'Decision saved.';
+        await loadJobs().catch(() => {});
+      } catch {
+        error.textContent = 'Could not confirm the decision. Check the queue before retrying.';
+      } finally {
+        [...buttons, confirm].forEach(button => { button.disabled = false; });
+      }
+    };
+    buttons.forEach(button => {
+      button.onclick = () => {
+        if (button.dataset.decision === 'approved') {
+          closeNote();
+          void save('approved');
+          return;
+        }
+        selected = button;
+        confirm.textContent = `Confirm ${button.textContent.toLowerCase()}`;
+        form.hidden = false;
+        note.focus();
+      };
+    });
+    form.querySelector('.cancel-note').onclick = closeNote;
+    form.onsubmit = event => {
+      event.preventDefault();
+      const reason = note.value.trim();
+      if (reason) void save(selected.dataset.decision, reason);
+      else { error.textContent = 'Enter a reason for this decision.'; note.focus(); }
+    };
+  }
+
+  const minScore=document.querySelector('#min-score');const sourceFilter=document.querySelector('#source-filter');minScore.onchange=()=>loadJobs().catch(()=>{});sourceFilter.onchange=()=>loadJobs().catch(()=>{});document.querySelector('#scan').onclick=async()=>{const token=sessionStorage.getItem(tokenKey);if(!token){status.textContent='Connect privately before scanning.';return}const button=document.querySelector('#scan');button.disabled=true;status.textContent='Scanning approved public boards…';try{const response=await fetch(apiBase+'/api/scans/run',{method:'POST',headers:{Authorization:'Bearer '+token}});if(!response.ok)throw new Error('scan failed');const result=await response.json();const failures=Array.isArray(result.failures)?result.failures.length:0;status.textContent=failures?`Scan partially complete: ${result.imported} new jobs; ${result.evidence_captured || 0} evidence captured; ${failures} board${failures===1?'':'s'} failed.`:`Scan complete: ${result.imported} new jobs and ${result.evidence_captured || 0} evidence captured from ${result.boards} boards.`;await loadJobs();}catch{status.textContent='Scan failed safely; review scan history or try again.'}finally{button.disabled=false}};document.querySelector('#recalibrate').onclick=async()=>{const token=sessionStorage.getItem(tokenKey);if(!token){status.textContent='Connect privately before recalibrating.';return}const button=document.querySelector('#recalibrate');button.disabled=true;status.textContent='Recalibrating existing job scores…';try{const response=await fetch(apiBase+'/api/scoring/recalibrate',{method:'POST',headers:{Authorization:'Bearer '+token}});if(!response.ok)throw new Error('recalibration failed');const result=await response.json();status.textContent=`Recalibrated ${result.recalibrated} job scores using ${result.rubric_version}; sample ${result.sample?.score ?? 'n/a'}.`;await loadJobs();}catch{status.textContent='Recalibration failed safely; scores were not confirmed.'}finally{button.disabled=false}};document.querySelector('#logout').onclick=async()=>{const token=sessionStorage.getItem(tokenKey);if(token){try{await fetch(apiBase+'/api/session/revoke',{method:'POST',headers:{Authorization:'Bearer '+token}});}catch{}}sessionStorage.removeItem(tokenKey);queueRequest++;nextOffset=null;loading=false;queueTail.hidden=true;renderedJobs.clear();queueError.textContent='';sourceFilter.replaceChildren(new Option('All sources', ''));minScore.value='0';tokenInput.value='';document.querySelector('#queue').innerHTML='';document.querySelector('#pipeline').innerHTML='<p class="muted">Connect privately to view tracked applications.</p>';document.querySelector('#catalog-list').textContent='Connect privately to view approved boards.';document.querySelector('#scan-status').textContent='Connect privately to view scan outcomes.';document.querySelector('#scan-summary').textContent='Connect privately to view source status.';document.querySelector('#queue-count').textContent='—';document.querySelector('#application-count').textContent='—';document.querySelector('#application-breakdown').textContent='';showLogin('Session revoked. Enter a token to continue.');};
+  loginConnect.onclick=async()=>{const token=tokenInput.value.trim();if(!token){loginStatus.textContent='Enter your session token first.';return}loginConnect.disabled=true;loginStatus.textContent='Checking private session…';sessionStorage.setItem(tokenKey,token);try{await loadJobs();showDashboard()}catch{sessionStorage.removeItem(tokenKey);loginStatus.textContent='Session rejected or expired.'}finally{loginConnect.disabled=false}};
+  async function loadPipeline(){const token=sessionStorage.getItem(tokenKey);if(!token)return;const response=await fetch(apiBase+'/api/jobs',{headers:{Authorization:'Bearer '+token}});if(!response.ok)throw new Error('Session rejected');const result=await response.json();const jobs=(result.jobs||[]).filter(job=>job.application_status);document.querySelector('#pipeline').innerHTML=jobs.length?jobs.map(job=>`<div class="pipeline-item"><b>${escapeHtml(job.title)}</b><span>${escapeHtml(job.company_name)} · ${escapeHtml(job.application_status)}</span><small>${escapeHtml(job.application_updated_at||'updated time unavailable')}</small></div>`).join(''):'<p class="muted">No tracked applications yet.</p>';}
+  async function loadScanInfo(){const token=sessionStorage.getItem(tokenKey);if(!token)return;const headers={Authorization:'Bearer '+token};const [catalogResponse,scansResponse]=await Promise.all([fetch(apiBase+'/api/source-catalog',{headers}),fetch(apiBase+'/api/scans',{headers})]);if(!catalogResponse.ok||!scansResponse.ok)return;const catalog=await catalogResponse.json();const scans=await scansResponse.json();const enabled=(catalog.sources||[]).filter(source=>source.enabled);const latest=(scans.scans||[]).slice(0,3);document.querySelector('#scan-summary').textContent=`${enabled.length} approved board${enabled.length===1?'':'s'} configured`;document.querySelector('#catalog-list').innerHTML=enabled.length?enabled.map(source=>`<span class="catalog-chip">${escapeHtml(source.provider)} · ${escapeHtml(source.display_name)} (${escapeHtml(source.board)}) <button data-disable-source="${escapeHtml(source.source_id)}" type="button" title="Disable board">×</button></span>`).join(' '):'No approved boards configured.';document.querySelectorAll('[data-disable-source]').forEach(button=>button.onclick=async()=>{button.disabled=true;const response=await fetch(apiBase+'/api/source-catalog/'+encodeURIComponent(button.dataset.disableSource)+'/disable',{method:'POST',headers});if(response.ok)await loadScanInfo();else button.disabled=false});document.querySelector('#scan-status').innerHTML=(latest.length?latest.map(scan=>`<div class="pipeline-item"><b>${escapeHtml(scan.board)}</b><span>${escapeHtml(scan.status)} · ${escapeHtml(scan.imported_count)} new · ${escapeHtml(scan.evidence_count || 0)} evidence${scan.error_message ? ' · ' + escapeHtml(scan.error_message) : ''}</span><small>${escapeHtml(scan.completed_at||scan.started_at)}</small></div>`).join(''):'No scans run yet.');}
+  document.querySelector('#catalog-add').onclick=async()=>{const token=sessionStorage.getItem(tokenKey);if(!token){status.textContent='Connect privately before adding a board.';return}const button=document.querySelector('#catalog-add');button.disabled=true;try{const response=await fetch(apiBase+'/api/source-catalog',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({provider:document.querySelector('#catalog-provider').value,board:document.querySelector('#catalog-board').value.trim(),display_name:document.querySelector('#catalog-display').value.trim()})});if(!response.ok)throw new Error('invalid board');document.querySelector('#catalog-board').value='';document.querySelector('#catalog-display').value='';status.textContent='Public board added to your private catalog.';await loadScanInfo();}catch{status.textContent='Board could not be added; check the public board name.'}finally{button.disabled=false}};
+  document.querySelectorAll('[data-decision-filter]').forEach(button=>button.onclick=async()=>{currentDecisionFilter=button.dataset.decisionFilter;sessionStorage.setItem('jarvis_decision_filter',currentDecisionFilter);await loadJobs().catch(()=>{status.textContent='Could not load this decision view.'});});
+  const existingToken=sessionStorage.getItem(tokenKey);if(existingToken){loadJobs().then(showDashboard).catch(()=>{sessionStorage.removeItem(tokenKey);showLogin('Your session expired. Enter a new token.')});}
+  </script>
+  <script>
+    const includeDecided = document.querySelector('#include-decided');
+    if (includeDecided) {
+      includeDecided.checked = sessionStorage.getItem('jarvis_include_decided') === '1';
+      includeDecided.onchange = () => { sessionStorage.setItem('jarvis_include_decided', includeDecided.checked ? '1' : '0'); window.location.reload(); };
+    }
+  </script>
+</body>
+<script>
+  (() => { const label = document.createElement('small'); label.className = 'muted'; label.setAttribute('aria-live', 'polite'); label.textContent = 'Checking hosted health…'; document.querySelector('.status')?.appendChild(label); const controller = new AbortController(); const timeout = setTimeout(() => controller.abort(), 8000); fetch('/api/health', {signal: controller.signal}).then(response => response.ok ? response.json() : Promise.reject()).then(result => { label.textContent = result.database === 'ok' ? 'Worker + D1 healthy' : 'Storage degraded'; }).catch(() => { label.textContent = 'Health check unavailable'; }).finally(() => clearTimeout(timeout)); })();
+</script>
+</html>

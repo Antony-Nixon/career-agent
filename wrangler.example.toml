@@ -1,0 +1,17 @@
+name = "career-agent"
+main = "deploy/cloudflare/worker.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "career-agent"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "deploy/migrations"
+
+[assets]
+directory = "deploy/web"
+binding = "ASSETS"
+
+[triggers]
+crons = ["0 */6 * * *"]

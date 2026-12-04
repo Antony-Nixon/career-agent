@@ -1,0 +1,9 @@
+{
+  "identity": {"name": "Example Candidate"},
+  "contact": {"location": "", "email": "", "phone": "", "linkedin": "", "portfolio": ""},
+  "summary": "Builds and maintains workflow automation.",
+  "experience": [{"id": "example-role", "role": "Automation Engineer", "organization": "Example Company", "period": "2024–2025", "highlights": ["Built a Python workflow that validates incoming records."]}],
+  "projects": [{"id": "example-project", "name": "Data validation tool", "organization": "Example Project", "highlights": ["Automated a data-quality check using SQL."]}],
+  "skills": ["Python", "SQL", "Workflow automation"],
+  "education": "Example qualification"
+}

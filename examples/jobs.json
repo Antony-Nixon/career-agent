@@ -1,0 +1,12 @@
+[
+  {
+    "job_id": "example-automation-engineer",
+    "title": "Automation Engineer",
+    "company_name": "Example Company",
+    "source_url": "https://careers.example.com/jobs/automation-engineer",
+    "description": "Build Python and SQL workflow automation through APIs.",
+    "location": "Remote",
+    "work_mode": "remote",
+    "employment_type": "full-time"
+  }
+]
